@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>StudyFocus</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    margin:0;
+    background:#f4f7fb;
+}
+
+header{
+    background:#4a6cf7;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+.container{
+    width:90%;
+    max-width:1000px;
+    margin:auto;
+    padding:20px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* CHAT */
+#chatBox{
+    height:250px;
+    overflow-y:auto;
+    background:#f1f1f1;
+    padding:10px;
+    border-radius:10px;
+}
+
+/* TIMER */
+#timer{
+    font-size:40px;
+    text-align:center;
+    margin:10px 0;
+}
+
+button{
+    padding:10px 15px;
+    background:#4a6cf7;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    margin:5px;
+}
+
+input{
+    padding:8px;
+    width:70%;
+}
+
+/* PROGRESS BAR */
+.bar{
+    width:100%;
+    background:#ddd;
+    border-radius:10px;
+    height:20px;
+}
+
+.fill{
+    height:20px;
+    width:0%;
+    background:#4a6cf7;
+    border-radius:10px;
+}
+
+/* MOTIVATION */
+#quote{
+    font-style:italic;
+    margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>StudyFocus AI</h1>
+<p>Учебная платформа</p>
+</header>
+
+<div class="container">
+
+<div class="grid">
+
+<!-- AI -->
+<div class="card">
+<h2>AI Помощник</h2>
+
+<div id="chatBox"></div>
+
+<input id="input" placeholder="Задай вопрос...">
+<button onclick="ask()">Отправить</button>
+</div>
+
+<!-- TIMER -->
+<div class="card">
+<h2>Pomodoro Таймер</h2>
+
+<div id="timer">25:00</div>
+
+<button onclick="startTimer()">Старт</button>
+<button onclick="resetTimer()">Сброс</button>
+
+</div>
+
+<!-- PROGRESS -->
+<div class="card">
+<h2>Прогресс дня</h2>
+
+<div class="bar">
+<div class="fill" id="fill"></div>
+</div>
+
+<button onclick="addProgress()">+10%</button>
+
+</div>
+
+<!-- MOTIVATION -->
+<div class="card">
+<h2>Мотивация</h2>
+
+<button onclick="newQuote()">Новая цитата</button>
+<p id="quote"></p>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+//// AI (локальный)
+function ask(){
+
+    let input = document.getElementById("input");
+    let text = input.value.toLowerCase();
+
+    if(text === "") return;
+
+    add("🧑 " + input.value, "user");
+
+    let answer = ai(text);
+
+    setTimeout(()=>{
+        add("🤖 " + answer, "ai");
+    },500);
+
+    input.value="";
+}
+
+function add(text,type){
+
+    let div = document.createElement("div");
+    div.innerText = text;
+    div.style.margin="5px";
+    div.style.padding="8px";
+    div.style.borderRadius="10px";
+
+    if(type==="user"){
+        div.style.background="#4a6cf7";
+        div.style.color="white";
+        div.style.textAlign="right";
+    } else {
+        div.style.background="#ddd";
+    }
+
+    document.getElementById("chatBox").appendChild(div);
+}
+
+function ai(t){
+
+    if(t.includes("матем")) return "Разбей задачу на шаги.";
+    if(t.includes("англ")) return "Учить слова + примеры.";
+    if(t.includes("как уч")) return "Pomodoro 25/5.";
+    return "Я помогу тебе учиться!";
+}
+
+//// TIMER
+let time = 25*60;
+let running = false;
+let timer;
+
+function update(){
+    let m = Math.floor(time/60);
+    let s = time%60;
+    document.getElementById("timer").innerText =
+        m+":"+(s<10?"0":"")+s;
+}
+
+function startTimer(){
+    if(running) return;
+    running = true;
+
+    timer = setInterval(()=>{
+        time--;
+        update();
+
+        if(time<=0){
+            clearInterval(timer);
+            alert("Время вышло!");
+            running=false;
+        }
+    },1000);
+}
+
+function resetTimer(){
+    clearInterval(timer);
+    time=25*60;
+    running=false;
+    update();
+}
+
+update();
+
+//// PROGRESS
+let progress = 0;
+
+function addProgress(){
+    if(progress<100) progress+=10;
+    document.getElementById("fill").style.width = progress+"%";
+}
+
+//// MOTIVATION
+let quotes = [
+"Ты можешь больше, чем думаешь.",
+"5 минут учёбы лучше, чем 0.",
+"Маленькие шаги = большой результат.",
+"Не сдавайся!"
+];
+
+function newQuote(){
+    document.getElementById("quote").innerText =
+        quotes[Math.floor(Math.random()*quotes.length)];
+}
+
+newQuote();
+
+</script>
+
+</body>
+</html>
